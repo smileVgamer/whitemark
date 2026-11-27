@@ -1,0 +1,12 @@
+.git
+.idea
+.vscode
+*/target
+target
+console-vue/node_modules
+console-vue/dist
+*.zip
+*.log
+.env
+stress-test
+jmeterscript

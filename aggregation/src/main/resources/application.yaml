@@ -1,0 +1,100 @@
+server:
+  port: 8003
+
+spring:
+  profiles:
+    # 本机默认 dev；生产部署显式传 --spring.profiles.active=prod。
+    # 2026-09-19 由 prod 改回 dev：默认 prod 会导致本机裸跑 java -jar 直连生产 Redis/数据库
+    active: dev
+  application:
+    name: short-link-aggregation
+  datasource:
+    driver-class-name: org.apache.shardingsphere.driver.ShardingSphereDriver
+    url: jdbc:shardingsphere:classpath:shardingsphere-config-${database.env:dev}.yaml
+  data:
+    redis:
+      host: your_redis_host
+      port: 6379
+#      password: your_redis_password
+  mvc:
+    view:
+      prefix: /templates/
+      suffix: .html
+  cloud:
+    nacos:
+      discovery:
+        server-addr: your_nacos_server_host:port
+
+aggregation:
+  remote-url: http://your_host:${server.port}
+
+short-link:
+  group:
+    max-num: 20
+  flow-limit:
+    # 限流总开关：admin 用户流量风控与创建短链接接口 Sentinel 限流共用；压测时置 false 临时关闭
+    enable: true
+    # 创建短链接接口 Sentinel 限流 QPS 阈值
+    qps: 1
+    # admin 用户流量风控时间窗口，单位秒
+    time-window: 1
+    # admin 用户流量风控时间窗口内允许的访问次数
+    max-access-count: 20
+  favicon-fetch:
+    # 网站图标抓取开关：压测时置 false 跳过 Jsoup 站外抓取，排除站外响应时间对创建接口 RT 的干扰
+    enable: true
+  domain:
+    default: smilevg.slink:8003
+  demo-mode:
+    enable: false
+    blacklist:
+      - /api/short-link/admin/v1/group
+      - /api/short-link/admin/v1/recycle-bin/remove
+      - /api/short-link/admin/v1/create
+      - /api/short-link/admin/v1/create/batch
+      - /api/short-link/admin/v1/update
+      - /api/short-link/admin/v1/user
+      - /api/short-link/admin/v1/user/logout
+      - /api/short-link/admin/v1/recycle-bin/save
+  stats:
+    locale:
+      amap-key: your_amap_key
+  goto-domain:
+    white-list:
+      enable: false
+      names: '知乎,掘金,博客园,bilibili'
+      details:
+        - zhihu.com
+        - juejin.cn
+        - cnblogs.com
+        - bilibili.com
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  mapper-locations: classpath:mapper/*.xml
+
+sa-token:
+  token-name: satoken
+  # 会话有效期固定 7 天（自登录起算；Sa-Token 主 TTL 不做滑动续签）
+  timeout: 604800
+  # 关闭活跃度冻结：有效期内无论多久不访问均有效
+  active-timeout: -1
+  # 允许多端同时在线，每次登录生成新 token；无 refresh token
+  is-concurrent: true
+  is-share: false
+  # 仅从请求头读取 token，不读写 cookie
+  is-read-cookie: false
+  is-read-header: true
+  is-log: false
+  # 同源令牌有效期 1 天，聚合模式下 Feign 回环调用 project 时作为签发方创建令牌
+  same-token-timeout: 86400
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
+  metrics:
+    tags:
+      application: ${spring.application.name}

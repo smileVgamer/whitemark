@@ -1,0 +1,53 @@
+# Docker Compose 容器运行配置（供 aggregation 模块使用，不含真实密钥）
+spring:
+  datasource:
+    driver-class-name: org.apache.shardingsphere.driver.ShardingSphereDriver
+    url: jdbc:shardingsphere:absolutepath:/app/config/shardingsphere-config-docker.yaml
+  data:
+    redis:
+      host: ${SHORTLINK_REDIS_HOST:redis}
+      port: ${SHORTLINK_REDIS_PORT:6379}
+      password: ${SHORTLINK_REDIS_PASSWORD:shortlink123}
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+  mail:
+    host: smtp.qq.com
+    port: 465
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.ssl.enable: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+
+aggregation:
+  remote-url: http://127.0.0.1:${server.port:8003}
+
+short-link:
+  flow-limit:
+    enable: ${SHORTLINK_FLOWLIMIT_ENABLE:true}
+    qps: ${SHORTLINK_FLOWLIMIT_QPS:10}
+  favicon-fetch:
+    enable: ${SHORTLINK_FAVICONFETCH_ENABLE:true}
+  domain:
+    default: ${SHORTLINK_DOMAIN:localhost:8080}
+  stats:
+    locale:
+      amap-key: ${SHORTLINK_AMAP_KEY:}
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+
+management:
+  health:
+    mail:
+      enabled: false
+  server:
+    port: 8004
+    address: 127.0.0.1

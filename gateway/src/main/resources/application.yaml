@@ -1,0 +1,34 @@
+server:
+  port: 8000
+spring:
+  application:
+    name: short-link-gateway
+  profiles:
+#     active: prod
+     active: dev
+  data:
+    redis:
+      host: your_redis_host
+      port: 6379
+#      password: your_redis_password
+  cloud:
+    nacos:
+      discovery:
+        server-addr: your_nacos_server_host:port
+
+# 与 admin 保持一致的会话策略，网关据此识别并校验 admin 签发的登录态
+sa-token:
+  token-name: satoken
+  # 会话有效期固定 7 天（自登录起算；Sa-Token 主 TTL 不做滑动续签）
+  timeout: 604800
+  # 关闭活跃度冻结：有效期内无论多久不访问均有效
+  active-timeout: -1
+  # 允许多端同时在线，每次登录生成新 token；无 refresh token
+  is-concurrent: true
+  is-share: false
+  # 仅从请求头读取 token，不读写 cookie
+  is-read-cookie: false
+  is-read-header: true
+  is-log: false
+  # 同源令牌有效期 1 天，网关作为签发方创建令牌时生效
+  same-token-timeout: 86400

@@ -1,0 +1,135 @@
+name: shortlink-stack
+
+# 白码短链全栈编排：MySQL 8.0 + Redis 7 + aggregation(admin+project) + gateway + nginx(Vue 3)
+# 前置：
+#   1. cp .env.example .env
+#   2. 确保 ./resources/database/ 下存在建表脚本（link.sql 等）用于首次初始化 link 库
+# 启动：docker compose up -d --build
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: shortlink-mysql
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-link}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-shortlink123}
+      TZ: Asia/Shanghai
+    volumes:
+      - mysqldata:/var/lib/mysql
+      # 如需自动建表，请确保 resources/database/ 下仅放置需按字典序执行的初始化 SQL
+      - ./resources/database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -p${MYSQL_ROOT_PASSWORD:-shortlink123} --silent" ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+    networks: [ shortlink ]
+
+  redis:
+    image: redis:7-alpine
+    container_name: shortlink-redis
+    command: [ "redis-server", "--requirepass", "${SHORTLINK_REDIS_PASSWORD:-shortlink123}", "--appendonly", "yes" ]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: [ "CMD-SHELL", "redis-cli -a ${SHORTLINK_REDIS_PASSWORD:-shortlink123} ping | grep -q PONG" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks: [ shortlink ]
+
+  aggregation:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: aggregation
+    image: shortlink-aggregation:latest
+    container_name: shortlink-aggregation
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TZ: Asia/Shanghai
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_CONFIG_ADDITIONAL_LOCATION: file:/app/config/
+      JAVA_OPTS: "-Xms512m -Xmx1024m"
+    volumes:
+      - ./deploy/config:/app/config:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -fsS http://127.0.0.1:8004/actuator/health | grep -q '\"status\":\"UP\"'" ]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    restart: unless-stopped
+    networks: [ shortlink ]
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: gateway
+    image: shortlink-gateway:latest
+    container_name: shortlink-gateway
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TZ: Asia/Shanghai
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_CONFIG_IMPORT: file:/app/config/gateway-docker.yaml
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+    volumes:
+      - ./deploy/config:/app/config:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+      aggregation:
+        condition: service_started
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -s -o /dev/null http://127.0.0.1:8000/" ]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+    restart: unless-stopped
+    networks: [ shortlink ]
+
+  nginx:
+    build:
+      context: .
+      dockerfile: console-vue/Dockerfile
+      args:
+        VITE_SHORT_LINK_DOMAIN: ${SHORTLINK_DOMAIN:-localhost:8080}
+    image: shortlink-web:latest
+    container_name: shortlink-web
+    ports:
+      - "8080:80"
+    depends_on:
+      gateway:
+        condition: service_started
+      aggregation:
+        condition: service_started
+    restart: unless-stopped
+    networks: [ shortlink ]
+
+volumes:
+  mysqldata:
+  redisdata:
+
+networks:
+  shortlink:
+    driver: bridge

@@ -1,0 +1,25 @@
+# Docker Compose 容器运行配置（供 gateway 模块使用，直连 aggregation，不依赖 Nacos）
+server:
+  port: 8000
+
+spring:
+  data:
+    redis:
+      host: ${SHORTLINK_REDIS_HOST:redis}
+      port: ${SHORTLINK_REDIS_PORT:6379}
+      password: ${SHORTLINK_REDIS_PASSWORD:shortlink123}
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+    gateway:
+      routes:
+        - id: short-link-admin
+          uri: http://aggregation:8003
+          predicates:
+            - Path=/api/short-link/admin/**
+
+        - id: short-link-project
+          uri: http://aggregation:8003
+          predicates:
+            - Path=/api/short-link/**

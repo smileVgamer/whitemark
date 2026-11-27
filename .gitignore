@@ -1,0 +1,56 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### IntelliJ IDEA ###
+.idea
+!/.idea/icon.png
+*.iws
+*.iml
+*.ipr
+/format
+**/test
+*dev.yaml
+*-prod.yaml
+
+### Markdown ###
+*.md
+# 仓库 README 为门面文档例外放行，其余 *.md（AGENTS/DEVELOPMENT 等项目文档）仍不入库
+!README.md
+
+### 数据脚本 ###
+*.sql
+
+### 压缩包 ###
+*.zip
+
+### 压测脚本（写死 satoken/服务器IP，不入库——2026-09-26）###
+/stress-test/
+/jmeterscript/remote/token.txt
+/jmeterscript/remote/results/
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store

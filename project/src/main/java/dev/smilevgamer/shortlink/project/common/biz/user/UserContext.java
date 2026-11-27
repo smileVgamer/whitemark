@@ -1,0 +1,40 @@
+package dev.smilevgamer.shortlink.project.common.biz.user;
+
+import com.alibaba.ttl.TransmittableThreadLocal;
+
+/**
+ * 用户上下文
+
+ */
+public final class UserContext {
+
+    /**
+     * <a href="https://github.com/alibaba/transmittable-thread-local" />
+     */
+    private static final ThreadLocal<String> USER_THREAD_LOCAL = new TransmittableThreadLocal<>();
+
+    /**
+     * 设置用户名至上下文
+     *
+     * @param username 用户名
+     */
+    public static void setUsername(String username) {
+        USER_THREAD_LOCAL.set(username);
+    }
+
+    /**
+     * 获取上下文中用户名
+     *
+     * @return 用户名
+     */
+    public static String getUsername() {
+        return USER_THREAD_LOCAL.get();
+    }
+
+    /**
+     * 清理用户上下文
+     */
+    public static void removeUser() {
+        USER_THREAD_LOCAL.remove();
+    }
+}

@@ -1,0 +1,1189 @@
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-font-smoothing:antialiased;
+}
+
+:root{
+  // 品牌主色（默认候选：靛蓝；dev 主题切换器可在三套候选间实时切换）
+  --el-color-primary: #3d6dff;
+  --el-color-primary-light-3: #6b8dff;
+  --el-color-primary-light-5: #96adff;
+  --el-color-primary-light-7: #c1ceff;
+  --el-color-primary-light-8: #d5dfff;
+  --el-color-primary-light-9: #ecf1ff;
+  --el-color-primary-dark-2: #2e5bff;
+  // 主色 RGB 分量，供 rgba(var(--el-color-primary-rgb), a) 写法使用
+  --el-color-primary-rgb: 61, 109, 255;
+  // 品牌超浅底色（个别浅色背景场景使用）
+  --brand-50: #f5f8ff;
+
+  // 背景色系统
+  --bg-primary: #ffffff;
+  --bg-secondary: #fafafa;
+  --bg-tertiary: #f5f5f5;
+  --bg-dark: #1a1a1a;
+  
+  // 文字颜色系统
+  --text-primary: #1a1a1a;
+  --text-secondary: #666666;
+  --text-tertiary: #999999;
+  --text-light: #ffffff;
+  
+  // 边框颜色系统
+  --border-primary: #e8e8e8;
+  --border-secondary: #f0f0f0;
+  --border-dark: #d0d0d0;
+  
+  // 阴影系统
+  --shadow-light: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-medium: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-heavy: 0 8px 32px rgba(0, 0, 0, 0.12);
+  
+  // 圆角系统
+  --radius-small: 4px;
+  --radius-medium: 8px;
+  --radius-large: 12px;
+  
+  // 间距系统
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  
+  // 动画时长系统
+  --animation-fast: 0.2s;
+  --animation-normal: 0.3s;
+  --animation-slow: 0.5s;
+  --animation-slower: 0.8s;
+  
+  // 缓动函数
+  --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-in: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  // P2/P3 引入的 spring-out 曲线（入场编排用），与 --ease-out 的差异：带轻微过冲的回弹观感
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  // 按压回弹（back-out，带过冲），用于按钮/图标 active 微反馈
+  --ease-back-out: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+// 全局动画关键帧
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+// 全局灵动效果类
+.animate-fade-in {
+  animation: fadeIn var(--animation-normal) var(--ease-out);
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp var(--animation-slow) var(--ease-out);
+}
+
+// 悬停效果类
+.hover-lift {
+  transition: all var(--animation-normal) var(--ease-out);
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-medium);
+  }
+}
+
+.hover-scale {
+  transition: all var(--animation-normal) var(--ease-out);
+  
+  &:hover {
+    transform: scale(1.02);
+  }
+}
+
+// 光泽效果类
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.4),
+      transparent
+    );
+    transition: left 0.5s;
+  }
+  
+  &:hover::before {
+    left: 100%;
+  }
+}
+
+html {
+  -ms-text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-size: 14px;
+  // 全站唯一字体声明（统一字体栈，其余局部声明已清除、由此继承）
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  // 添加微妙的背景动画
+  background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+  background-size: 400% 400%;
+  animation: gradientShift 20s var(--ease-in-out) infinite;
+}
+
+article, aside, details, figcaption, figure, footer, header, hgroup, main, menu, nav, section, summary {
+  display: block;
+}
+
+audio, canvas, progress, video {
+  display: inline-block;
+}
+
+audio:not([controls]) {
+  display: none;
+  height: 0;
+}
+
+progress {
+  vertical-align: baseline;
+}
+
+[hidden], template {
+  display: none;
+}
+
+a {
+  background: transparent;
+  text-decoration: none;
+  color: #08c;
+}
+
+a:active {
+  outline: 0;
+}
+
+abbr[title] {
+  border-bottom: 1px dotted;
+}
+
+b, strong {
+  font-weight: bold;
+}
+
+dfn {
+  font-style: italic;
+}
+
+mark {
+  background: #ff0;
+  color: #000;
+}
+
+small {
+  font-size: 80%;
+}
+
+sub, sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+sup {
+  top: -0.5em;
+}
+
+sub {
+  bottom: -0.25em;
+}
+
+img {
+  max-width: 100%;
+  border: 0;
+  vertical-align: middle;
+}
+
+svg:not(:root) {
+  overflow: hidden;
+}
+
+pre {
+  overflow: auto;
+  white-space: pre;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+code, kbd, pre, samp {
+  font-family: monospace, monospace;
+  font-size: 1em;
+}
+
+button, input, optgroup, select, textarea {
+  color: inherit;
+  font: inherit;
+  margin: 0;
+  vertical-align: middle;
+}
+
+button, input, select {
+  overflow: visible;
+}
+
+button, select {
+  text-transform: none;
+}
+
+button, html input[type="button"], input[type="reset"], input[type="submit"] {
+  -webkit-appearance: button;
+  cursor: pointer;
+}
+
+[disabled] {
+  cursor: default;
+}
+
+button::-moz-focus-inner, input::-moz-focus-inner {
+  border: 0;
+  padding: 0;
+}
+
+input {
+  line-height: normal;
+}
+
+input[type="checkbox"], input[type="radio"] {
+  box-sizing: border-box;
+  padding: 0;
+}
+
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button {
+  height: auto;
+}
+
+input[type="search"] {
+  -webkit-appearance: textfield;
+  box-sizing: border-box;
+}
+
+input[type="search"]::-webkit-search-cancel-button, input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+fieldset {
+  border: 1px solid #c0c0c0;
+  margin: 0 2px;
+  padding: 0.35em 0.625em 0.75em;
+}
+
+legend {
+  border: 0;
+  padding: 0;
+}
+
+textarea {
+  overflow: auto;
+  resize: vertical;
+  vertical-align: top;
+}
+
+optgroup {
+  font-weight: bold;
+}
+
+input, select, textarea {
+  outline: 0;
+}
+
+textarea, input {
+  -webkit-user-modify: read-write-plaintext-only;
+}
+
+input::-ms-clear, input::-ms-reveal {
+  display: none;
+}
+
+input::-moz-placeholder, textarea::-moz-placeholder {
+  color: #999;
+}
+
+input:-ms-input-placeholder, textarea:-ms-input-placeholder {
+  color: #999;
+}
+
+input::-webkit-input-placeholder, textarea::-webkit-input-placeholder {
+  color: #999;
+}
+
+.placeholder {
+  color: #999;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+td, th {
+  padding: 0;
+}
+
+h1, h2, h3, h4, h5, h6, p, figure, form, blockquote {
+  margin: 0;
+}
+
+ul, ol, li, dl, dd {
+  margin: 0;
+  padding: 0;
+}
+
+ul, ol {
+  list-style: none outside none;
+}
+
+h1, h2, h3 {
+  line-height: 2;
+  font-weight: normal;
+}
+
+h1 {
+  font-size: 18px;
+}
+
+h2 {
+  font-size: 16px;
+}
+
+h3 {
+  font-size: 14px;
+}
+
+i {
+  font-style: normal;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track-piece {
+  background-color: var(--bg-tertiary);
+  border-radius: var(--radius-small);
+}
+// 滚动条的设置
+::-webkit-scrollbar-thumb {
+  background-color: var(--text-tertiary);
+  background-clip: padding-box;
+  min-height: 28px;
+  border-radius: var(--radius-small);
+  transition: 0.3s background-color;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-secondary);
+}
+
+ .el-button--primary{
+  background: var(--el-color-primary);
+  border: 1px solid var(--el-color-primary);
+  border-radius: var(--radius-medium);
+  font-weight: 500;
+  transition: all var(--animation-normal) var(--ease-out);
+  
+  &:hover {
+    background: var(--el-color-primary-light-3);
+    border-color: var(--el-color-primary-light-3);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-medium);
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+ }
+
+.el-table--border:after, .el-table--border:before, .el-table--border .el-table__inner-wrapper:after, .el-table__inner-wrapper:before{
+  background-color:transparent
+}
+.el-tabs__nav-wrap::after{
+  height: 1px;
+  background-color: var(--border-primary);
+}
+
+// Element Plus 组件灵动化
+.el-button {
+  transition: all var(--animation-normal) var(--ease-out);
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s var(--ease-out);
+  }
+  
+  &:hover::before {
+    left: 100%;
+  }
+  
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-medium);
+  }
+  
+  &.el-button--primary {
+    background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-light-3));
+    border: none;
+    
+    &:hover {
+      background: linear-gradient(135deg, var(--el-color-primary-light-3), var(--el-color-primary-light-5));
+    }
+  }
+  
+  &.el-button--success {
+    background: linear-gradient(135deg, #67c23a, #85ce61);
+    border: none;
+    
+    &:hover {
+      background: linear-gradient(135deg, #85ce61, #95d475);
+    }
+  }
+  
+  &.el-button--warning {
+    background: linear-gradient(135deg, #e6a23c, #ebb563);
+    border: none;
+    
+    &:hover {
+      background: linear-gradient(135deg, #ebb563, #f0c78a);
+    }
+  }
+  
+  &.el-button--danger {
+    background: linear-gradient(135deg, #f56c6c, #f78989);
+    border: none;
+    
+    &:hover {
+      background: linear-gradient(135deg, #f78989, #f89898);
+    }
+  }
+}
+
+.el-card {
+  transition: all var(--animation-normal) var(--ease-out);
+  border: 1px solid var(--border-primary);
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-medium);
+    border-color: var(--el-color-primary);
+  }
+  
+  .el-card__header {
+    background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+    border-bottom: 1px solid var(--border-primary);
+    transition: all var(--animation-normal) var(--ease-out);
+    
+    &:hover {
+      background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+    }
+  }
+}
+
+.el-table {
+  .el-table__header-wrapper {
+    .el-table__header {
+      th {
+        background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+        transition: all var(--animation-normal) var(--ease-out);
+        
+        &:hover {
+          background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
+        }
+      }
+    }
+  }
+  
+  .el-table__body-wrapper {
+    .el-table__body {
+      tr {
+        transition: all var(--animation-normal) var(--ease-out);
+        
+        &:hover {
+          background: linear-gradient(135deg, var(--bg-secondary), rgba(var(--el-color-primary-rgb), 0.02));
+          transform: translateY(-1px);
+          box-shadow: var(--shadow-light);
+        }
+      }
+    }
+  }
+}
+
+.el-input {
+  .el-input__wrapper {
+    transition: all var(--animation-normal) var(--ease-out);
+    border: 1px solid var(--border-primary);
+    
+    &:hover {
+      border-color: var(--el-color-primary);
+      box-shadow: 0 0 0 2px rgba(var(--el-color-primary-rgb), 0.1);
+    }
+    
+    &.is-focus {
+      border-color: var(--el-color-primary);
+      box-shadow: 0 0 0 2px rgba(var(--el-color-primary-rgb), 0.15);
+      transform: translateY(-1px);
+    }
+  }
+}
+
+.el-select {
+  .el-input__wrapper {
+    transition: all var(--animation-normal) var(--ease-out);
+    
+    &:hover {
+      transform: translateY(-1px);
+    }
+  }
+}
+
+.el-dropdown {
+  .el-dropdown-menu {
+    border-radius: var(--radius-medium);
+    box-shadow: var(--shadow-medium);
+    border: 1px solid var(--border-primary);
+    animation: fadeInUp var(--animation-fast) var(--ease-out);
+    
+    .el-dropdown-item {
+      transition: all var(--animation-fast) var(--ease-out);
+      
+      &:hover {
+        background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+        transform: translateX(4px);
+      }
+    }
+  }
+}
+
+.el-dialog {
+  // 弹窗四角统一由外框单独承载（只此一处声明圆角）：
+  // 必须同时裁剪子元素，否则 .el-dialog__body 的不透明背景会盖掉下方两个圆角。
+  // 历史实现把圆角拆给 header（上两角）/footer（下两角），于是「无 footer 的弹窗」
+  // 底部两角就成了方角 —— 创建链接/批量链接/编辑链接/数据统计/找回密码/修改个人信息均中招。
+  border-radius: var(--radius-large);
+  overflow: hidden;
+  box-shadow: var(--shadow-heavy);
+  animation: scaleIn var(--animation-slow) var(--ease-bounce);
+  
+  .el-dialog__header {
+    background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+    border-bottom: 1px solid var(--border-primary);
+  }
+  
+  .el-dialog__body {
+    background: var(--bg-primary);
+  }
+  
+  .el-dialog__footer {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-primary);
+  }
+}
+
+.el-tabs {
+  .el-tabs__header {
+    .el-tabs__nav-wrap {
+      .el-tabs__nav {
+        .el-tabs__item {
+          transition: all var(--animation-normal) var(--ease-out);
+          
+          &:hover {
+            transform: translateY(-1px);
+            color: var(--el-color-primary);
+          }
+          
+          &.is-active {
+            background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-light-3));
+            color: var(--text-light);
+            border-radius: var(--radius-medium);
+          }
+        }
+      }
+    }
+  }
+}
+
+.el-pagination {
+  .el-pager {
+    li {
+      transition: all var(--animation-normal) var(--ease-out);
+      
+      &:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-light);
+      }
+      
+      &.active {
+        background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-light-3));
+        color: var(--text-light);
+      }
+    }
+  }
+  
+  .btn-prev, .btn-next {
+    transition: all var(--animation-normal) var(--ease-out);
+    
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-light);
+    }
+  }
+}
+
+.el-message {
+  border-radius: var(--radius-medium);
+  box-shadow: var(--shadow-medium);
+  animation: slideInRight var(--animation-slow) var(--ease-out);
+  
+  &.el-message--success {
+    background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+    border: 1px solid #67c23a;
+  }
+  
+  &.el-message--warning {
+    background: linear-gradient(135deg, #fffbf0, #fef7e0);
+    border: 1px solid #e6a23c;
+  }
+  
+  &.el-message--error {
+    background: linear-gradient(135deg, #fef0f0, #fde0e0);
+    border: 1px solid #f56c6c;
+  }
+}
+
+.el-loading-mask {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(4px);
+  
+  .el-loading-spinner {
+    .circular {
+      animation: rotate 2s linear infinite;
+    }
+  }
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+// 导航菜单灵动化
+.el-menu {
+  .el-menu-item {
+    transition: all var(--animation-normal) var(--ease-out);
+    position: relative;
+    overflow: hidden;
+    
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(var(--el-color-primary-rgb), 0.05), transparent);
+      transition: left 0.5s var(--ease-out);
+    }
+    
+    &:hover::before {
+      left: 100%;
+    }
+    
+    &:hover {
+      transform: translateX(4px);
+      background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+    }
+    
+    &.is-active {
+      background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-light-3));
+      color: var(--text-light);
+      
+      &::after {
+        background: var(--text-light);
+      }
+    }
+  }
+}
+
+// 表单灵动化
+.el-form {
+  .el-form-item {
+    .el-form-item__label {
+      transition: all var(--animation-normal) var(--ease-out);
+      
+      &:hover {
+        color: var(--el-color-primary);
+        transform: translateX(2px);
+      }
+    }
+  }
+}
+
+// 标签灵动化
+.el-tag {
+  transition: all var(--animation-normal) var(--ease-out);
+  border-radius: var(--radius-medium);
+  
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-light);
+  }
+  
+  &.el-tag--success {
+    background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+    border-color: #67c23a;
+    color: #67c23a;
+  }
+  
+  &.el-tag--warning {
+    background: linear-gradient(135deg, #fffbf0, #fef7e0);
+    border-color: #e6a23c;
+    color: #e6a23c;
+  }
+  
+  &.el-tag--danger {
+    background: linear-gradient(135deg, #fef0f0, #fde0e0);
+    border-color: #f56c6c;
+    color: #f56c6c;
+  }
+}
+
+// 进度条灵动化
+.el-progress {
+  .el-progress-bar {
+    .el-progress-bar__outer {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-medium);
+      overflow: hidden;
+      
+      .el-progress-bar__inner {
+        background: linear-gradient(90deg, var(--el-color-primary), var(--el-color-primary-light-3));
+        border-radius: var(--radius-medium);
+        transition: all var(--animation-slow) var(--ease-out);
+        position: relative;
+        overflow: hidden;
+        
+        &::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: -100%;
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+          animation: shimmer 2s var(--ease-in-out) infinite;
+        }
+      }
+    }
+  }
+}
+
+// 开关灵动化
+.el-switch {
+  .el-switch__core {
+    transition: all var(--animation-normal) var(--ease-out);
+    
+    &:hover {
+      transform: scale(1.05);
+    }
+  }
+}
+
+// 滑块灵动化
+.el-slider {
+  .el-slider__runway {
+    .el-slider__bar {
+      background: linear-gradient(90deg, var(--el-color-primary), var(--el-color-primary-light-3));
+      transition: all var(--animation-normal) var(--ease-out);
+    }
+    
+    .el-slider__button {
+      transition: all var(--animation-normal) var(--ease-out);
+      
+      &:hover {
+        transform: scale(1.2);
+        box-shadow: var(--shadow-medium);
+      }
+    }
+  }
+}
+
+// 时间选择器灵动化
+.el-time-picker {
+  .el-input__wrapper {
+    &:hover {
+      transform: translateY(-1px);
+    }
+  }
+}
+
+// 日期选择器灵动化
+.el-date-picker {
+  .el-input__wrapper {
+    &:hover {
+      transform: translateY(-1px);
+    }
+  }
+}
+
+// 级联选择器灵动化
+.el-cascader {
+  .el-input__wrapper {
+    &:hover {
+      transform: translateY(-1px);
+    }
+  }
+}
+
+// 树形控件灵动化
+.el-tree {
+  .el-tree-node {
+    .el-tree-node__content {
+      transition: all var(--animation-normal) var(--ease-out);
+      
+      &:hover {
+        background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+        transform: translateX(4px);
+      }
+    }
+  }
+}
+
+// 上传组件灵动化
+.el-upload {
+  .el-upload-dragger {
+    transition: all var(--animation-normal) var(--ease-out);
+    border: 2px dashed var(--border-primary);
+    
+    &:hover {
+      border-color: var(--el-color-primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-medium);
+      background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+    }
+  }
+}
+
+// 步骤条灵动化
+.el-steps {
+  .el-step {
+    .el-step__head {
+      .el-step__icon {
+        transition: all var(--animation-normal) var(--ease-out);
+        
+        &:hover {
+          transform: scale(1.1);
+        }
+      }
+    }
+    
+    .el-step__title {
+      transition: all var(--animation-normal) var(--ease-out);
+      
+      &:hover {
+        color: var(--el-color-primary);
+        transform: translateX(2px);
+      }
+    }
+  }
+}
+
+// 面包屑灵动化
+.el-breadcrumb {
+  .el-breadcrumb__item {
+    .el-breadcrumb__inner {
+      transition: all var(--animation-normal) var(--ease-out);
+      
+      &:hover {
+        color: var(--el-color-primary);
+        transform: translateX(2px);
+      }
+    }
+  }
+}
+
+// 分页器灵动化
+.el-pagination {
+  .el-pager {
+    li {
+      transition: all var(--animation-normal) var(--ease-out);
+      
+      &:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-light);
+      }
+      
+      &.active {
+        background: linear-gradient(135deg, var(--el-color-primary), var(--el-color-primary-light-3));
+        color: var(--text-light);
+      }
+    }
+  }
+  
+  .btn-prev, .btn-next {
+    transition: all var(--animation-normal) var(--ease-out);
+    
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-light);
+    }
+  }
+}
+// ==================== 按压微反馈（P2 微交互） ====================
+// 全局按钮按下轻微收缩、释放回弹（back-out 曲线带轻微过冲，spring 观感）
+// transition 仅作用于 transform：悬停变色等状态切换瞬时完成，不带渐入渐出
+.el-button {
+  transition: transform 0.18s var(--ease-back-out);
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+// ==================== 表格行悬停瞬时切换 ====================
+// 覆盖 EP 的 .el-table--enable-row-transition 背景色 .25s 渐变：行悬停高亮瞬时生效
+// （选择器特异性需 ≥ EP 原规则：.el-table .el-table__body td.el-table__cell 同为 (0,3,1)，本文件后加载胜出）
+.el-table {
+  tr,
+  td.el-table__cell,
+  .el-table__body td.el-table__cell {
+    transition: none;
+  }
+}
+
+// 可点击图标（表格操作列等）按压反馈
+.el-icon.table-edit:active {
+  transform: scale(0.88);
+}
+
+// ==================== 路由页面过渡（P3 编排层） ====================
+// 顶层路由（介绍页/登录页/工作台/404）：进场上浮淡入。
+// ⚠️ 故意不定义 leave 过渡：旧视图瞬时移除，配合 Transition 不用 mode="out-in"，
+//    彻底规避 Vue 3.3 快速切换路由时 enter 被取消、页面永久空白的竞态（vuejs/core#5883）
+.page-fade-enter-active {
+  transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+}
+
+.page-fade-enter-from {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+// 工作台内部视图（短链管理/回收站/个人中心）：轻微淡入，侧边栏保持静止
+.view-fade-enter-active {
+  transition: opacity 0.22s var(--ease-out);
+}
+
+.view-fade-enter-from {
+  opacity: 0;
+}
+
+// ==================== el-dropdown 触发器 focus 黑框修复 ====================
+// 点击下拉触发器（表头排序、分组编辑等）后触发器获得焦点，浏览器画出默认黑色 outline；
+// 这类触发器均为纯鼠标操作场景（键盘用户仍有 dropdown 菜单自身的焦点样式可用），统一清除
+.el-dropdown {
+  outline: none;
+
+  &:focus,
+  *:focus {
+    outline: none;
+  }
+}
+
+// ==================== EP 控件圆角归一（对齐 --radius-* 令牌体系） ====================
+// EP 控件默认圆角取 --el-border-radius-base(4px)，与本站令牌（small 4 / medium 8 / large 12）
+// 并不一致；且按钮中只有主按钮被 .el-button--primary 单独改成 8px，
+// 造成「同属按钮，主按钮圆角 8px、次按钮 4px」的割裂。此处按控件层级统一收口：
+//   常规交互控件（按钮 / 输入框 / 选择器 / 下拉菜单 / 浮层气泡）→ medium(8px)
+//   小尺寸控件（分页按钮 / 页码）→ small(4px)
+// 注：文件上方以 `:deep(...)` 书写的同批规则在「全局样式表」里不生效
+//     （`:deep()` 仅由 SFC 作用域样式编译处理，普通 .scss 里属无效选择器），故此处用普通选择器落地。
+.el-button,
+.el-input__wrapper,
+.el-select .el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner,
+.el-dropdown-menu,
+.el-select-dropdown,
+.el-picker__popper,
+.el-popper.is-light,
+.el-tooltip__popper,
+.el-message,
+.el-message-box {
+  border-radius: var(--radius-medium);
+}
+
+// 组合输入框（prepend / append）：整体视为一个控件 —— 只有外轮廓两角圆角，
+// 与内部输入框的衔接处保持直角，避免同一控件出现两种圆角语言
+.el-input-group__prepend {
+  border-radius: var(--radius-medium) 0 0 var(--radius-medium);
+}
+
+.el-input-group__append {
+  border-radius: 0 var(--radius-medium) var(--radius-medium) 0;
+}
+
+.el-input-group--prepend > .el-input__wrapper {
+  border-radius: 0 var(--radius-medium) var(--radius-medium) 0;
+}
+
+.el-input-group--append > .el-input__wrapper {
+  border-radius: var(--radius-medium) 0 0 var(--radius-medium);
+}
+
+// 小尺寸控件：分页按钮与页码（含页容量选择器，使其与分页按钮同一圆角尺度）
+.el-pagination .btn-prev,
+.el-pagination .btn-next,
+.el-pagination .el-pager li,
+.el-pagination .el-select .el-input__wrapper {
+  border-radius: var(--radius-small);
+}
+
+// ==================== 链接样式收口 ====================
+// 原 App.vue 的 `a { text-decoration: none !important }` 写在 <style scoped> 里，
+// 作用域属性使选择器永不命中（失效代码，已删除）；而 main.css（脚手架遗留）的
+// `a:hover { color: #cd0200; text-decoration: underline }` 会让登录页「忘记密码 / 切换登录」
+// 悬停变红加下划线，与设计系统冲突。此处统一收口为品牌主色 + 无下划线。
+a {
+  color: var(--el-color-primary);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--el-color-primary);
+    text-decoration: none;
+  }
+}

@@ -1,0 +1,45 @@
+server:
+  port: 8002
+
+spring:
+  profiles:
+#    active: prod
+    active: dev
+  application:
+    name: short-link-admin
+  datasource:
+    driver-class-name: org.apache.shardingsphere.driver.ShardingSphereDriver
+    url: jdbc:shardingsphere:classpath:shardingsphere-config-${database.env:dev}.yaml
+  data:
+    redis:
+      host: your_redis_host
+      port: 6379
+#      password: your_redis_password
+  cloud:
+    nacos:
+      discovery:
+        server-addr: your_nacos_server_host:port
+
+short-link:
+  group:
+    max-num: 20
+  flow-limit:
+    enable: true
+    time-window: 1
+    max-access-count: 20
+
+sa-token:
+  token-name: satoken
+  # 会话有效期固定 7 天（自登录起算；Sa-Token 主 TTL 不做滑动续签）
+  timeout: 604800
+  # 关闭活跃度冻结：有效期内无论多久不访问均有效
+  active-timeout: -1
+  # 允许多端同时在线，每次登录生成新 token；无 refresh token
+  is-concurrent: true
+  is-share: false
+  # 仅从请求头读取 token，不读写 cookie
+  is-read-cookie: false
+  is-read-header: true
+  is-log: false
+  # 同源令牌有效期 1 天，admin 远程调用 project 时作为签发方创建令牌
+  same-token-timeout: 86400

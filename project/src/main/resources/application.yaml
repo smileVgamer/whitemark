@@ -1,0 +1,61 @@
+server:
+  port: 8001
+
+spring:
+  profiles:
+#    active: prod
+    active: dev
+  application:
+    name: short-link-project
+  datasource:
+    driver-class-name: org.apache.shardingsphere.driver.ShardingSphereDriver
+    url: jdbc:shardingsphere:classpath:shardingsphere-config-${database.env:dev}.yaml
+  data:
+    redis:
+      host: your_redis_host
+      port: 6379
+#      password: your_redis_password
+  mvc:
+    view:
+      prefix: /templates/
+      suffix: .html
+  cloud:
+    nacos:
+      discovery:
+        server-addr: your_nacos_server_host:port
+
+short-link:
+  flow-limit:
+    # 限流总开关：与 admin 用户流量风控共用；压测时置 false 临时关闭创建接口限流
+    enable: true
+    # 创建短链接接口 Sentinel 限流 QPS 阈值
+    qps: 1
+  favicon-fetch:
+    # 网站图标抓取开关：压测时置 false 跳过 Jsoup 站外抓取，排除站外响应时间对创建接口 RT 的干扰
+    enable: true
+  domain:
+    default: smilevg.link:8001
+  stats:
+    locale:
+      amap-key: your_amap_key
+  goto-domain:
+    white-list:
+      enable: false
+      names: '知乎,掘金,博客园,bilibili'
+      details:
+        - zhihu.com
+        - juejin.cn
+        - cnblogs.com
+        - bilibili.com
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  mapper-locations: classpath:mapper/*.xml
+
+# project 仅使用 Sa-Token 同源令牌做服务间鉴权，不承接用户会话
+sa-token:
+  # 同源令牌的 Redis 键名由 token-name 拼接而来，必须与网关、admin 保持一致
+  token-name: satoken
+  # 同源令牌有效期 1 天，签发方（网关 / admin）创建令牌时生效
+  same-token-timeout: 86400
