@@ -25,7 +25,7 @@
 - **美化链接**：屏蔽冗长且带敏感参数的业务 URL
 - **统计分析**：访问量、地域、设备等数据反哺运营决策
 
-> 线上演示域名与 HTTPS 入口将在部署时配置于 `.env` 与 Nginx。
+> **线上 HTTPS 演示入口**：[https://link.smilev.cloud](https://link.smilev.cloud)（私有化部署时在 `.env` 与 Nginx 中替换为自有域名即可）。
 
 ## 技术架构
 
